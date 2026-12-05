@@ -5,6 +5,7 @@ function Sidebar({ role }) {
   const patientLinks = [
     { name: "Dashboard", path: "/patient/dashboard", icon: "🏠" },
     { name: "My Profile", path: "/patient/profile", icon: "👤" },
+     { name: "Submit Case", path: "/patient/case-form", icon: "👤" },
     { name: "Medical History", path: "/patient/medical-history", icon: "📋" },
     { name: "Treatment History", path: "/patient/treatment-history", icon: "💊" },
   ];
