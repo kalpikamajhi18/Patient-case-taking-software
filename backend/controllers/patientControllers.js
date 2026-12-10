@@ -29,3 +29,82 @@ export const getPatientProfile = async (req, res) => {
     });
   }
 };
+
+
+export const addMedicalHistory = async (req, res) => {
+  try {
+    const {
+      previous_diseases,
+      allergies,
+      current_medications
+    } = req.body;
+
+    // Patient ki ID find karna
+    const [patient] = await db.query(
+      "SELECT id FROM patients WHERE user_id = ?",
+      [req.user.id]
+    );
+
+    if (patient.length === 0) {
+      return res.status(404).json({
+        message: "Patient not found"
+      });
+    }
+
+    // Medical history save karna
+    await db.query(
+      `INSERT INTO medical_history
+      (patient_id, previous_diseases, allergies, current_medications)
+      VALUES (?, ?, ?, ?)`,
+      [
+        patient[0].id,
+        previous_diseases,
+        allergies,
+        current_medications
+      ]
+    );
+
+    res.status(201).json({
+      message: "Medical history saved successfully"
+    });
+
+  } catch (error) {
+    console.log(error.message);
+
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+
+export const getMedicalHistory = async (req, res) => {
+  try {
+    const [patient] = await db.query(
+      "SELECT id FROM patients WHERE user_id = ?",
+      [req.user.id]
+    );
+
+    if (patient.length === 0) {
+      return res.status(404).json({
+        message: "Patient not found"
+      });
+    }
+
+    const [history] = await db.query(
+      "SELECT * FROM medical_history WHERE patient_id = ?",
+      [patient[0].id]
+    );
+
+    res.status(200).json({
+      history
+    });
+
+  } catch (error) {
+    console.log(error.message);
+
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
