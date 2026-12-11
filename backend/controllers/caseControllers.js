@@ -90,3 +90,88 @@ export const getMyCases = async (req, res) => {
     });
   }
 };
+
+export const getPatientCases = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [cases] = await db.query(
+      `SELECT *
+       FROM cases
+       WHERE patient_id = ?
+       ORDER BY id DESC`,
+      [id]
+    );
+
+    res.status(200).json({
+      cases
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+export const addPrescription = async (req, res) => {
+  try {
+    const { caseId } = req.params;
+    const { diagnosis, medicines, advice } = req.body;
+
+    const [result] = await db.query(
+      `INSERT INTO prescriptions
+       (case_id, doctor_id, diagnosis, medicines, advice)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        caseId,
+        req.user.id,
+        diagnosis,
+        JSON.stringify(medicines),
+        advice
+      ]
+    );
+
+    res.status(201).json({
+      message: "Prescription added successfully",
+      prescriptionId: result.insertId
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+export const getMyPrescriptions = async (req, res) => {
+  try {
+    const [prescriptions] = await db.query(
+      `SELECT 
+        pr.id,
+        pr.diagnosis,
+        pr.medicines,
+        pr.advice,
+        pr.created_at,
+        c.problem
+      FROM prescriptions pr
+      JOIN cases c ON pr.case_id = c.id
+      JOIN patients p ON c.patient_id = p.id
+      WHERE p.user_id = ?
+      ORDER BY pr.id DESC`,
+      [req.user.id]
+    );
+
+    res.status(200).json({
+      prescriptions
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};

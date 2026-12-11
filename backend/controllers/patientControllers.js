@@ -108,3 +108,95 @@ export const getMedicalHistory = async (req, res) => {
     });
   }
 };
+
+
+export const getAllPatients = async (req, res) => {
+  try {
+    const [patients] = await db.query(`
+      SELECT 
+        p.id,
+        p.patient_id,
+        p.age,
+        p.gender,
+        p.phone,
+        u.name,
+        u.email
+      FROM patients p
+      JOIN users u ON p.user_id = u.id
+      ORDER BY p.id DESC
+    `);
+
+    res.status(200).json({
+      patients
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+export const getPatientDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [patients] = await db.query(
+      `SELECT 
+        p.id,
+        p.patient_id,
+        p.age,
+        p.gender,
+        p.phone,
+        p.blood_group,
+        p.address,
+        u.name,
+        u.email
+      FROM patients p
+      JOIN users u ON p.user_id = u.id
+      WHERE p.id = ?`,
+      [id]
+    );
+
+    if (patients.length === 0) {
+      return res.status(404).json({
+        message: "Patient not found"
+      });
+    }
+
+    res.status(200).json({
+      patient: patients[0]
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+export const getPatientMedicalHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [history] = await db.query(
+      `SELECT *
+       FROM medical_history
+       WHERE patient_id = ?
+       ORDER BY id DESC`,
+      [id]
+    );
+
+    res.status(200).json({
+      medicalHistory: history
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
