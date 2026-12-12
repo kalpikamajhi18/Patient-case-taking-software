@@ -1,15 +1,14 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 function ProtectedRoutes({ allowedRole }) {
-  // Temporary demo authentication
-  const user = JSON.parse(localStorage.getItem("user"));
+  const { user, token } = useContext(AuthContext);
 
-  // User login nahi hai
-  if (!user) {
+  if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  // User ka role allowed nahi hai
   if (allowedRole && user.role !== allowedRole) {
     return <Navigate to="/login" replace />;
   }

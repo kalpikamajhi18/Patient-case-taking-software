@@ -6,11 +6,15 @@ import patientrouter from "./routes/patientRoutes.js";
 import authMiddleware from "./middleware/authMiddleware.js";
 import caseRoutes from "./routes/caseRoutes.js"
 import doctorRoutes from "./routes/doctorRoutes.js";
+import cors from 'cors'
 
 dotenv.config();
 
 const app = express();
 
+app.use(cors({
+  origin: "http://localhost:5173"
+}));
 app.use(express.json());
 
 app.use("/api/doctor", doctorRoutes);

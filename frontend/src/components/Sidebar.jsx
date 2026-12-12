@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import { NavLink } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 function Sidebar({ role }) {
 
@@ -18,6 +20,7 @@ function Sidebar({ role }) {
   const links = role === "Doctor" ? doctorLinks : patientLinks;
 
   console.log("sidebar role:", role)
+  const {logout} = useContext(AuthContext)
 
   return (
     <aside className="w-64 min-h-[calc(100vh-64px)] bg-white border-r border-gray-200 p-5">
@@ -44,6 +47,7 @@ function Sidebar({ role }) {
           </NavLink>
         ))}
       </div>
+      <button onClick={logout} className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-blue-50 hover:text-blue-600">Logout</button>
 
     </aside>
   );

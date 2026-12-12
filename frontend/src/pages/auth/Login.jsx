@@ -1,12 +1,39 @@
 import { useState } from "react";
+import API from "../../services/api";
+import { AuthContext } from "../../context/AuthContext";
+import { useContext } from "react";
+import {useNavigate} from 'react-router-dom'
 
 function Login() {
+  const navigate = useNavigate();
+const {login} = useContext(AuthContext);
   const [role, setRole] = useState("patient");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("")
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    alert(`${role} login functionality will be added later`);
-  };
+ const handleLogin = async (e) => {
+  e.preventDefault();
+
+  try {
+    const response = await API.post("/auth/login", {
+      email,
+      password
+    });
+
+    console.log(response.data);
+    alert("Login successful!");
+    const {token, user} = response.data;
+    login(user, token);
+    if(user.role === "doctor"){
+      navigate("/doctor/dashboard")
+    }
+    else{
+      navigate("/patient/dashboard")
+    }
+  } catch (error) {
+    alert(error.response?.data?.message || "Login failed");
+  }
+};
 
   return (
     <div className="min-h-screen bg-blue-50 flex items-center justify-center p-5">
@@ -43,6 +70,8 @@ function Login() {
           </label>
           <input
             type="email"
+             value={email}
+            onChange={(e)=>{setEmail(e.target.value)}}
             placeholder="Enter your email"
             required
             className="w-full border border-gray-200 rounded-xl p-3 mb-5 outline-none focus:ring-2 focus:ring-blue-500"
@@ -53,6 +82,8 @@ function Login() {
           </label>
           <input
             type="password"
+            value={password}
+            onChange={(e)=>{setPassword(e.target.value)}}
             placeholder="Enter your password"
             required
             className="w-full border border-gray-200 rounded-xl p-3 mb-6 outline-none focus:ring-2 focus:ring-blue-500"

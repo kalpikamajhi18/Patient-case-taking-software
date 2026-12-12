@@ -1,4 +1,6 @@
 import { useState } from "react";
+import API from "../../services/api";
+import { useNavigate } from 'react-router-dom'
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -8,6 +10,7 @@ function Register() {
     age: "",
     gender: "",
     password: "",
+    blood_group: ""
   });
 
   const handleChange = (e) => {
@@ -16,11 +19,21 @@ function Register() {
       [e.target.name]: e.target.value,
     });
   };
+  const navigate = useNavigate()
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    console.log(formData);
-    alert("Registration functionality will be added later!");
+
+    try {
+      const response = await API.post("/auth/register", formData);
+
+      alert("Registration successful!");
+      console.log(response.data);
+      navigate("/login")
+
+    } catch (error) {
+      alert(error.response?.data?.message || "Registration failed");
+    }
   };
 
   return (
@@ -118,6 +131,29 @@ function Register() {
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Blood group
+            </label>
+            <select
+              name="blood_group"
+              value={formData.blood_group}
+              onChange={handleChange}
+              required
+              className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
             </select>
           </div>
 

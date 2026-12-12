@@ -12,6 +12,7 @@ import Ddashboard from "./pages/doctor/Ddashboard";
 import PatientList from "./pages/doctor/PatientList";
 import PatientDetails from "./pages/doctor/PatientDetails";
 import Prescription from "./pages/doctor/Prescription";
+import ProtectedRoutes from "./components/ProtectedRoutes";
 
 const router = createBrowserRouter([
   {
@@ -32,24 +33,34 @@ const router = createBrowserRouter([
   // },
      {
         path:"/Patient",
-        element:<PatientLayout/>,
+        element:<ProtectedRoutes allowedRole="patient"/>,
         children:[
-            {path:"dashboard", element:<Pdashboard/>},
+            {
+              element:<PatientLayout/>,
+              children: [
+                 {path:"dashboard", element:<Pdashboard/>},
              {path:"profile", element:<Pprofile/>},
               {path:"case-form", element:<CaseForm/>},
                {path:"medical-history", element:<MedicalHistory/>},
                 {path:"treatment-history", element:<TreatmentHistory/>},
           
+              ]
+            }
         ]
     },
   {
     path: "/doctor",
-    element: <DoctorLayout/>,
+    element: <ProtectedRoutes allowedRole="doctor"/>,
     children: [
-       {path:"dashboard", element:<Ddashboard/>},
+       {
+        element: <DoctorLayout/>,
+        children: [
+          {path:"dashboard", element:<Ddashboard/>},
         {path:"patients", element:<PatientList/>},
          {path:"patients/:id", element:<PatientDetails/>},
           {path:"prescription/:id", element:<Prescription/>},
+        ]
+       }
     ]
   },
 ]);

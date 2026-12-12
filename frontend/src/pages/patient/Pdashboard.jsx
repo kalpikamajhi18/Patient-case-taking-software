@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import API from "../../services/api";
+
 function Pdashboard() {
   const patient = {
     name: "Rahul Sharma",
@@ -7,26 +10,62 @@ function Pdashboard() {
     lastVisit: "20 Nov 2026",
   };
 
+    const [totalVisits, setTotalVisits] = useState(0);
+    const [medicalReports, setMedicalReports] = useState(0);
+    const [prescriptions, setPrescriptions] = useState(0);
+
   const stats = [
     {
       title: "Total Visits",
-      value: "08",
+      value: totalVisits.toString(),
       icon: "📅",
       color: "bg-blue-50 text-blue-600",
     },
     {
       title: "Medical Reports",
-      value: "05",
+      value: medicalReports.toString(),
       icon: "📄",
       color: "bg-purple-50 text-purple-600",
     },
     {
       title: "Prescriptions",
-      value: "04",
+      value: prescriptions.toString() ,
       icon: "💊",
       color: "bg-green-50 text-green-600",
     },
   ];
+
+  const [profile, setProfile] = useState(null);
+
+
+useEffect(() => {
+  const fetchProfile = async () => {
+    try {
+      const response = await API.get("/patient/profile");
+      console.log(response.data)
+      setProfile(response.data.patient);
+      const casesResponse = await API.get("/case/my-cases");
+     console.log("My Cases:", casesResponse.data);
+//      const totalVisits = casesResponse.data.cases.length;
+// console.log("Total Visits:", totalVisits);
+setTotalVisits(casesResponse.data.cases.length);
+const historyResponse = await API.get("/patient/medical-history");
+console.log("Medical History:", historyResponse.data);
+setMedicalReports(
+  historyResponse.data.medicalHistory?.length || 0
+);
+const prescriptionResponse = await API.get("/patient/prescriptions");
+
+setPrescriptions(
+  prescriptionResponse.data.prescriptions?.length || 0
+);
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+    }
+  };
+
+  fetchProfile();
+}, []);
 
   return (
     <div className="p-6 md:p-8 bg-gray-50 min-h-screen">
@@ -34,7 +73,7 @@ function Pdashboard() {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
-          Welcome back, {patient.name}! 👋
+          Welcome back, {profile?.name}! 👋
         </h1>
         <p className="text-gray-500 mt-2">
           Here's your health overview.
@@ -50,19 +89,19 @@ function Pdashboard() {
               Patient ID
             </p>
             <h2 className="text-xl font-bold text-blue-600">
-              {patient.patientId}
+              {profile?.patient_id}
             </h2>
           </div>
 
           <div className="flex gap-8">
             <div>
               <p className="text-sm text-gray-500">Age</p>
-              <p className="font-semibold text-gray-800">{patient.age} Years</p>
+              <p className="font-semibold text-gray-800">{profile?.age} Years</p>
             </div>
 
             <div>
               <p className="text-sm text-gray-500">Blood Group</p>
-              <p className="font-semibold text-gray-800">{patient.bloodGroup}</p>
+              <p className="font-semibold text-gray-800">{profile?.blood_group}</p>
             </div>
 
             <div>
