@@ -175,3 +175,71 @@ export const getMyPrescriptions = async (req, res) => {
     });
   }
 };
+
+export const getTotalPrescriptions = async (req, res) => {
+  try {
+    const [result] = await db.query(
+      "SELECT COUNT(*) AS total FROM prescriptions"
+    );
+
+    res.status(200).json({
+      totalPrescriptions: result[0].total
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+export const getRecentPatients = async (req, res) => {
+  try {
+    const [patients] = await db.query(`
+      SELECT
+        p.patient_id,
+        u.name,
+        p.age,
+        c.problem,
+        c.created_at
+      FROM cases c
+      JOIN patients p ON c.patient_id = p.id
+      JOIN users u ON p.user_id = u.id
+      ORDER BY c.created_at DESC
+      LIMIT 5
+    `);
+
+    res.status(200).json({ patients });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+export const filterRecentPatients = async (req, res) => {
+  try {
+    const [patients] = await db.query(`
+      SELECT
+        p.id,
+        p.patient_id,
+        u.name,
+        p.age,
+        p.gender,
+        p.phone,
+        c.problem,
+        c.created_at
+      FROM cases c
+      JOIN patients p ON c.patient_id = p.id
+      JOIN users u ON p.user_id = u.id
+      ORDER BY c.created_at DESC
+      
+    `);
+
+    res.status(200).json({ patients });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: "Server error" });
+  }
+};

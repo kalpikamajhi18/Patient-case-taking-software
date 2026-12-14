@@ -1,38 +1,31 @@
+
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import API from "../../services/api";
 function PatientList() {
-  const patients = [
-    {
-      id: "PAT001",
-      name: "Rahul Sharma",
-      age: 24,
-      gender: "Male",
-      phone: "9876543210",
-      problem: "Fever & Headache",
-    },
-    {
-      id: "PAT002",
-      name: "Priya Verma",
-      age: 28,
-      gender: "Female",
-      phone: "9876543211",
-      problem: "Stomach Pain",
-    },
-    {
-      id: "PAT003",
-      name: "Aman Gupta",
-      age: 35,
-      gender: "Male",
-      phone: "9876543212",
-      problem: "Cold & Cough",
-    },
-    {
-      id: "PAT004",
-      name: "Sneha Patel",
-      age: 22,
-      gender: "Female",
-      phone: "9876543213",
-      problem: "Skin Allergy",
-    },
-  ];
+
+  const [totalPatients, setTotalPatients] = useState(0);
+  const [allPatients, setAllPatients] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    const fetchfilterPatients = async () => {
+      try {
+        const response = await API.get("/doctor/filter-patients");
+        setAllPatients(response.data.patients);
+        setTotalPatients(response.data.patients.length);
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    fetchfilterPatients();
+  }, []);
+
+   const filteredPatients = allPatients.filter((patient) =>
+    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    patient.patient_id.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-8">
@@ -51,7 +44,7 @@ function PatientList() {
       <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-6">
         <p className="text-sm text-gray-500">Total Registered Patients</p>
         <h2 className="text-3xl font-bold text-blue-600 mt-2">
-          {patients.length}
+          {totalPatients}
         </h2>
       </div>
 
@@ -59,6 +52,8 @@ function PatientList() {
       <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-6">
         <input
           type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search by patient name or Patient ID..."
           className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500"
         />
@@ -87,13 +82,14 @@ function PatientList() {
             </thead>
 
             <tbody>
-              {patients.map((patient) => (
+              {searchTerm.trim()==="" ?
+                 allPatients.map((patient) => (
                 <tr
-                  key={patient.id}
+                  key={patient.patient_id}
                   className="border-t border-gray-100 hover:bg-gray-50 transition"
                 >
                   <td className="px-6 py-4 font-medium text-blue-600">
-                    {patient.id}
+                    {patient.patient_id}
                   </td>
 
                   <td className="px-6 py-4 font-medium text-gray-800 whitespace-nowrap">
@@ -113,12 +109,51 @@ function PatientList() {
                   </td>
 
                   <td className="px-6 py-4">
-                    <button className="text-blue-600 hover:text-blue-800 font-medium text-sm">
+                    <Link
+                      to={`/doctor/patients/${patient.id}`}
+                      className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                    >
                       View Details
-                    </button>
+                    </Link>
+                  </td>
+                </tr>
+              ))  :
+              filteredPatients.map((patient) => (
+                <tr
+                  key={patient.patient_id}
+                  className="border-t border-gray-100 hover:bg-gray-50 transition"
+                >
+                  <td className="px-6 py-4 font-medium text-blue-600">
+                    {patient.patient_id}
+                  </td>
+
+                  <td className="px-6 py-4 font-medium text-gray-800 whitespace-nowrap">
+                    {patient.name}
+                  </td>
+
+                  <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
+                    {patient.age} / {patient.gender}
+                  </td>
+
+                  <td className="px-6 py-4 text-gray-600">
+                    {patient.phone}
+                  </td>
+
+                  <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
+                    {patient.problem}
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <Link
+                      to={`/doctor/patients/${patient.id}`}
+                      className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                    >
+                      View Details
+                    </Link>
                   </td>
                 </tr>
               ))}
+
             </tbody>
           </table>
         </div>

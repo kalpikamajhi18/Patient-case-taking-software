@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 function Ddashboard() {
-   const [totalPatients, setTotalPatients] = useState(0);
+  const [totalPatients, setTotalPatients] = useState(0);
+  const [todayPatients, setTodayPatients] = useState(0);
+  const [totalPrescriptions, setTotalPrescriptions] = useState(0);
   const stats = [
     {
       title: "Total Patients",
@@ -11,59 +13,87 @@ function Ddashboard() {
     },
     {
       title: "Today's Patients",
-      value: "12",
+      value: todayPatients,
       icon: "📅",
       color: "bg-green-50 text-green-600",
     },
     {
       title: "Total Prescriptions",
-      value: "186",
+      value: totalPrescriptions,
       icon: "💊",
       color: "bg-purple-50 text-purple-600",
     },
   ];
 
-  const patients = [
-    {
-      id: "PAT001",
-      name: "Rahul Sharma",
-      age: 24,
-      problem: "Fever & Headache",
-      date: "04 Dec 2026",
-      status: "Pending",
-    },
-    {
-      id: "PAT002",
-      name: "Priya Verma",
-      age: 28,
-      problem: "Stomach Pain",
-      date: "04 Dec 2026",
-      status: "Completed",
-    },
-    {
-      id: "PAT003",
-      name: "Aman Gupta",
-      age: 35,
-      problem: "Cold & Cough",
-      date: "03 Dec 2026",
-      status: "Completed",
-    },
-  ];
+
+
+  const [patients, setPatients] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [allPatients, setAllPatients] = useState([]);
+
+  useEffect(() => {
+    const fetchRecentPatients = async () => {
+      try {
+        const response = await API.get("/doctor/recent-patients");
+        setPatients(response.data.patients);
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    fetchRecentPatients();
+  }, []);
+
+   useEffect(() => {
+    const fetchfilterPatients = async () => {
+      try {
+        const response = await API.get("/doctor/filter-patients");
+         setTotalPatients(response.data.patients.length);
+        setAllPatients(response.data.patients);
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    fetchfilterPatients();
+  }, []);
+
+  const filteredPatients = allPatients.filter((patient) =>
+    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    patient.patient_id.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
  
 
-useEffect(() => {
-  const fetchDashboard = async () => {
-    try {
-      const response = await API.get("/doctor/patients");
-      setTotalPatients(response.data.patients.length);
-    } catch (error) {
-      console.log(error.response?.data || error.message);
-    }
-  };
 
-  fetchDashboard();
-}, []);
+
+  useEffect(() => {
+    const fetchTodayPatients = async () => {
+      try {
+        const response = await API.get("/doctor/today-patients");
+        setTodayPatients(response.data.totalPatients);
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    fetchTodayPatients();
+  }, []);
+
+
+
+  useEffect(() => {
+    const fetchTotalPrescriptions = async () => {
+      try {
+        const response = await API.get("/doctor/total-prescriptions");
+        setTotalPrescriptions(response.data.totalPrescriptions);
+      } catch (error) {
+        console.log(error.response?.data || error.message);
+      }
+    };
+
+    fetchTotalPrescriptions();
+  }, []);
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-8">
 
@@ -109,13 +139,15 @@ useEffect(() => {
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by Patient ID or Name..."
             className="flex-1 px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500"
           />
 
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition">
+          {/* <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition">
             Search Patient
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -144,11 +176,12 @@ useEffect(() => {
               </tr>
             </thead>
 
+           {searchTerm.trim() === "" ? 
             <tbody>
               {patients.map((patient) => (
                 <tr key={patient.id} className="border-t border-gray-100 hover:bg-gray-50">
                   <td className="px-6 py-4 text-blue-600 font-medium">
-                    {patient.id}
+                    {patient.patient_id}
                   </td>
                   <td className="px-6 py-4 font-medium text-gray-800">
                     {patient.name}
@@ -159,21 +192,50 @@ useEffect(() => {
                   <td className="px-6 py-4 text-gray-600">
                     {patient.problem}
                   </td>
+                  <td className="px-6 py-4 text-gray-600">
+                    {patient.created_at}
+                  </td>
                   <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
-                    {patient.date}
+                    {new Date(patient.created_at).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      patient.status === "Pending"
-                        ? "bg-yellow-100 text-yellow-700"
-                        : "bg-green-100 text-green-700"
-                    }`}>
-                      {patient.status}
-                    </span>
-                  </td>
+
                 </tr>
               ))}
-            </tbody>
+            </tbody>   
+             :
+             <tbody>
+              {filteredPatients.map((patient) => (
+                <tr key={patient.id} className="border-t border-gray-100 hover:bg-gray-50">
+                  <td className="px-6 py-4 text-blue-600 font-medium">
+                    {patient.patient_id}
+                  </td>
+                  <td className="px-6 py-4 font-medium text-gray-800">
+                    {patient.name}
+                  </td>
+                  <td className="px-6 py-4 text-gray-600">
+                    {patient.age}
+                  </td>
+                  <td className="px-6 py-4 text-gray-600">
+                    {patient.problem}
+                  </td>
+                  <td className="px-6 py-4 text-gray-600">
+                    {patient.created_at}
+                  </td>
+                  <td className="px-6 py-4 text-gray-600 whitespace-nowrap">
+                    {new Date(patient.created_at).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </td>
+
+                </tr>
+              ))}
+            </tbody>}
           </table>
         </div>
 

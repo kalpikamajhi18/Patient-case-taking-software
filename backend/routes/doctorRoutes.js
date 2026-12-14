@@ -1,23 +1,28 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
 import doctorMiddleware from "../middleware/doctorMiddleware.js";
-import { getAllPatients, getPatientDetails, getPatientMedicalHistory } from "../controllers/patientControllers.js";
-import { getPatientCases, addPrescription } from "../controllers/caseControllers.js";
+import { getAllPatients, getPatientDetails, getPatientMedicalHistory, getTodaysPatients } from "../controllers/patientControllers.js";
+import { getPatientCases, addPrescription , getTotalPrescriptions, getRecentPatients, filterRecentPatients} from "../controllers/caseControllers.js";
 
 const router = express.Router();
-
-router.get("/dashboard",authMiddleware,doctorMiddleware,(req, res) => {
-    res.json({
-      message: "Welcome to Doctor Dashboard"
-    });
-  }
+router.get(
+  "/dashboard",
+  authMiddleware,
+  doctorMiddleware,
+  getAllPatients
 );
 
-router.get("/test", (req, res) => {
-  res.send("Doctor route working");
-});
+// router.get("/test", (req, res) => {
+//   res.send("Doctor route working");
+// });
 
 router.get( "/patients",authMiddleware, doctorMiddleware, getAllPatients);
+router.get(
+  "/today-patients",
+  authMiddleware,
+  doctorMiddleware,
+  getTodaysPatients
+);
 
 router.get( "/patients/:id",authMiddleware, doctorMiddleware, getPatientDetails);
 
@@ -41,4 +46,25 @@ router.post(
   doctorMiddleware,
   addPrescription
 );
+
+router.get(
+  "/total-prescriptions",
+  authMiddleware,
+  doctorMiddleware,
+  getTotalPrescriptions
+);
+
+router.get(
+  "/recent-patients",
+  authMiddleware,
+  doctorMiddleware,
+  getRecentPatients
+);
+router.get(
+  "/filter-patients",
+  authMiddleware,
+  doctorMiddleware,
+  filterRecentPatients
+);
+
 export default router;

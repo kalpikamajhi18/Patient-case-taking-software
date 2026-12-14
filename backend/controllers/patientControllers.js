@@ -200,3 +200,23 @@ export const getPatientMedicalHistory = async (req, res) => {
     });
   }
 };
+
+export const getTodaysPatients = async (req, res) => {
+  try {
+    const [result] = await db.query(`
+      SELECT COUNT(DISTINCT patient_id) AS total
+      FROM cases
+      WHERE DATE(created_at) = CURDATE()
+    `);
+
+    res.status(200).json({
+      totalPatients: result[0].total
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
