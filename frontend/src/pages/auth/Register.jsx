@@ -10,7 +10,8 @@ function Register() {
     age: "",
     gender: "",
     password: "",
-    blood_group: ""
+    blood_group: "",
+    address: ""
   });
 
   const handleChange = (e) => {
@@ -25,6 +26,7 @@ function Register() {
     e.preventDefault();
 
     try {
+      console.log(formData)
       const response = await API.post("/auth/register", formData);
 
       alert("Registration successful!");
@@ -156,6 +158,16 @@ function Register() {
               <option value="O-">O-</option>
             </select>
           </div>
+
+          <input
+            type="text"
+            name="address"
+            placeholder="Enter your address"
+            value={formData.address}
+            onChange={handleChange}
+            required
+            className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500"
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">

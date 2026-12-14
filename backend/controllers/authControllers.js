@@ -5,7 +5,8 @@ import jwt from "jsonwebtoken";
 
 export const register = async (req, res) => {
   try {
-    const { name, email, phone, age, gender, password } = req.body;
+    const { name, email, phone, age, gender, password, blood_group, address } = req.body;
+    
 
     // Check required fields
     if (!name || !email || !password) {
@@ -42,13 +43,14 @@ export const register = async (req, res) => {
     const patientId = `PAT${String(userId).padStart(3, "0")}`;
 
     // Insert patient details
-    await db.query(
+    
+     await db.query(
       `INSERT INTO patients
-       (user_id, patient_id, age, gender, phone)
-       VALUES (?, ?, ?, ?, ?)`,
-      [userId, patientId, age || null, gender || null, phone || null]
+       (user_id, patient_id, age, gender, phone, blood_group, address)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [userId, patientId, age || null, gender || null, phone || null, blood_group|| null, address||null]
     );
-
+     
     return res.status(201).json({
       message: "Patient registered successfully",
       patientId

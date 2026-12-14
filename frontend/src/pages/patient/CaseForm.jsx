@@ -1,4 +1,5 @@
 import { useState } from "react";
+import API from "../../services/api";
 
 function CaseForm() {
   const [formData, setFormData] = useState({
@@ -19,16 +20,34 @@ function CaseForm() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const caseData = {
-      ...formData,
-      report,
-    };
+    try {
+      const response = await API.post("/case/add", {
+        problem: formData.problem,
+        duration: formData.duration,
+        symptoms: formData.symptoms,
+        severity: formData.severity,
+        previous_treatment: formData.previousTreatment,
+        additional_notes: formData.additionalNotes,
+      });
 
-    console.log(caseData);
-    alert("Case details submitted successfully!");
+      alert("Case submitted successfully!");
+
+      setFormData({
+        problem: "",
+        duration: "",
+        symptoms: "",
+        severity: "",
+        previousTreatment: "",
+        additionalNotes: "",
+      });
+
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+      alert("Failed to submit case!");
+    }
   };
 
   return (

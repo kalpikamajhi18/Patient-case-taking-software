@@ -2,13 +2,7 @@ import { useEffect, useState } from "react";
 import API from "../../services/api";
 
 function Pdashboard() {
-  const patient = {
-    name: "Rahul Sharma",
-    patientId: "PAT001",
-    age: 24,
-    bloodGroup: "B+",
-    lastVisit: "20 Nov 2026",
-  };
+
 
     const [totalVisits, setTotalVisits] = useState(0);
     const [medicalReports, setMedicalReports] = useState(0);
@@ -52,7 +46,7 @@ setTotalVisits(casesResponse.data.cases.length);
 const historyResponse = await API.get("/patient/medical-history");
 console.log("Medical History:", historyResponse.data);
 setMedicalReports(
-  historyResponse.data.medicalHistory?.length || 0
+  historyResponse.data.history?.length || 0
 );
 const prescriptionResponse = await API.get("/patient/prescriptions");
 
@@ -104,10 +98,10 @@ setPrescriptions(
               <p className="font-semibold text-gray-800">{profile?.blood_group}</p>
             </div>
 
-            <div>
+            {/* <div>
               <p className="text-sm text-gray-500">Last Visit</p>
               <p className="font-semibold text-gray-800">{patient.lastVisit}</p>
-            </div>
+            </div> */}
           </div>
 
         </div>

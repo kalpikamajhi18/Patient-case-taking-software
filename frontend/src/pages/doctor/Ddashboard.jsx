@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
+import API from "../../services/api";
 function Ddashboard() {
+   const [totalPatients, setTotalPatients] = useState(0);
   const stats = [
     {
       title: "Total Patients",
-      value: "248",
+      value: totalPatients,
       icon: "👥",
       color: "bg-blue-50 text-blue-600",
     },
@@ -47,6 +50,20 @@ function Ddashboard() {
     },
   ];
 
+ 
+
+useEffect(() => {
+  const fetchDashboard = async () => {
+    try {
+      const response = await API.get("/doctor/patients");
+      setTotalPatients(response.data.patients.length);
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+    }
+  };
+
+  fetchDashboard();
+}, []);
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-8">
 

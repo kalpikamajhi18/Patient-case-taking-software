@@ -1,14 +1,22 @@
+import { useState, useEffect } from "react";
+import API from "../../services/api";
+
 function Pprofile() {
-  const patient = {
-    name: "Rahul Sharma",
-    patientId: "PAT001",
-    age: 24,
-    gender: "Male",
-    email: "rahul@gmail.com",
-    phone: "+91 9876543210",
-    bloodGroup: "O+",
-    address: "Jabalpur, Madhya Pradesh",
+ 
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+  const fetchProfile = async () => {
+    try {
+      const response = await API.get("/patient/profile");
+      setProfile(response.data.patient);
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+    }
   };
+
+  fetchProfile();
+}, []);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -26,15 +34,15 @@ function Pprofile() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <div className="flex flex-col sm:flex-row items-center gap-5 pb-6 border-b">
           <div className="w-20 h-20 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-3xl font-bold">
-            {patient.name.charAt(0)}
+            {profile?.name.charAt(0)}
           </div>
 
           <div className="text-center sm:text-left">
             <h3 className="text-xl font-bold text-gray-800">
-              {patient.name}
+              {profile?.name}
             </h3>
             <p className="text-gray-500 text-sm mt-1">
-              Patient ID: {patient.patientId}
+              Patient ID: {profile?.patient_id}
             </p>
             <span className="inline-block mt-2 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
               Active Patient
@@ -52,56 +60,56 @@ function Pprofile() {
             <div>
               <p className="text-sm text-gray-400">Full Name</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.name}
+                {profile?.name}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Patient ID</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.patientId}
+                {profile?.patient_id}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Age</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.age} Years
+                {profile?.age} Years
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Gender</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.gender}
+                {profile?.gender}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Email Address</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.email}
+                {profile?.email}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Phone Number</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.phone}
+                {profile?.phone}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Blood Group</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.bloodGroup}
+                {profile?.blood_group}
               </p>
             </div>
 
             <div>
               <p className="text-sm text-gray-400">Address</p>
               <p className="font-medium text-gray-800 mt-1">
-                {patient.address}
+                {profile?.address}
               </p>
             </div>
           </div>
