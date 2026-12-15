@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import API from "../../services/api";
 
 function Prescription() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [diagnosis, setDiagnosis] = useState("");
-  const [advice, setAdvice] = useState("");
-
-  const [medicines, setMedicines] = useState([
-    { name: "", dosage: "", duration: "" },
-  ]);
+ const [diagnosis, setDiagnosis] = useState("");
+const [medicines, setMedicines] = useState([]);
+const [advice, setAdvice] = useState("");
 
   const handleMedicineChange = (index, field, value) => {
     const updatedMedicines = [...medicines];
@@ -29,20 +27,29 @@ function Prescription() {
     setMedicines(medicines.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const prescriptionData = {
-      patientId: id,
-      diagnosis,
-      medicines,
-      advice,
-    };
+  try {
+    const response = await API.post(
+      `/doctor/cases/${id}/prescription`,
+      {
+        diagnosis,
+        medicines,
+        advice,
+      }
+    );
 
-    console.log(prescriptionData);
-    alert("Prescription details captured!");
-    navigate(`/doctor/patients/${id}`);
-  };
+    alert(response.data.message || "Prescription added successfully!");
+    navigate(-1);
+
+  } catch (error) {
+    console.log(error.response?.data || error);
+    alert(
+      error.response?.data?.message || "Failed to save prescription."
+    );
+  }
+};
 
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-8">
@@ -56,7 +63,7 @@ function Prescription() {
           Enter diagnosis and medication details.
         </p>
         <p className="text-sm text-blue-600 mt-2">
-          Patient ID: {id}
+          Case ID: {id}
         </p>
       </div>
 

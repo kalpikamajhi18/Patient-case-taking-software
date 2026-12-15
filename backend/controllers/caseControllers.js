@@ -228,6 +228,8 @@ export const filterRecentPatients = async (req, res) => {
         p.gender,
         p.phone,
         c.problem,
+        c.symptoms,
+        c.duration,
         c.created_at
       FROM cases c
       JOIN patients p ON c.patient_id = p.id
