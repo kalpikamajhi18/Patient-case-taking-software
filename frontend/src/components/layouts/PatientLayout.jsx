@@ -4,13 +4,13 @@ import Sidebar from "../Sidebar";
 
 function PatientLayout() {
   return (
-   <div>
+ <div>
   <Navbar role="Patient" />
 
   <div className="flex">
     <Sidebar role="Patient" />
 
-    <main className="flex-1 min-w-0 bg-gray-50">
+    <main className="ml-64 flex-1 min-w-0 bg-gray-50 min-h-[calc(100vh-72px)]">
       <Outlet />
     </main>
   </div>

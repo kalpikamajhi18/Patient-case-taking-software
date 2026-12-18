@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 
@@ -56,23 +57,31 @@ function MedicalHistory() {
     }
   };
 
+  const labelClass = "block text-sm font-medium text-[#01060C] mb-2";
+  const inputClass = "w-full border border-gray-300 rounded-lg px-3.5 py-3 text-sm text-[#01060C] outline-none focus:border-[#3C6087] focus:ring-1 focus:ring-[#3C6087] transition";
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6 md:p-8">
+    <div className="min-h-screen bg-[#F4F6F9] p-5 md:p-8">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
+          <p className="text-sm font-medium text-[#3C6087] mb-2">
+            PATIENT PORTAL / HEALTH RECORDS
+          </p>
+
+          <h1 className="text-2xl md:text-3xl font-semibold text-[#01060C]">
             Medical History
           </h1>
-          <p className="text-gray-500 mt-2">
+
+          <p className="text-sm text-gray-500 mt-2">
             Keep track of your previous health records.
           </p>
         </div>
 
         <button
           onClick={() => setShowForm(!showForm)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-medium transition"
+          className="bg-[#3C6087] hover:bg-[#304F70] text-white px-5 py-3 rounded-lg text-sm font-medium transition"
         >
           {showForm ? "Close Form" : "+ Add Medical History"}
         </button>
@@ -80,15 +89,20 @@ function MedicalHistory() {
 
       {/* Add Medical History Form */}
       {showForm && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-800 mb-6">
-            Add Medical Details
-          </h2>
+        <div className="bg-white rounded-xl border border-gray-200 p-5 md:p-6 mb-7">
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-[#01060C]">
+              Add Medical Details
+            </h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Enter your previous health information below.
+            </p>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className={labelClass}>
                 Previous Diseases
               </label>
               <textarea
@@ -97,12 +111,12 @@ function MedicalHistory() {
                 onChange={handleChange}
                 placeholder="Enter previous diseases..."
                 rows="3"
-                className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className={labelClass}>
                 Allergies
               </label>
               <textarea
@@ -111,12 +125,12 @@ function MedicalHistory() {
                 onChange={handleChange}
                 placeholder="Enter allergies..."
                 rows="3"
-                className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className={labelClass}>
                 Current Medications
               </label>
               <textarea
@@ -125,22 +139,22 @@ function MedicalHistory() {
                 onChange={handleChange}
                 placeholder="Enter current medications..."
                 rows="3"
-                className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50"
+                className="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 text-sm hover:bg-gray-50 transition"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-700"
+                className="px-5 py-2.5 rounded-lg bg-[#3C6087] text-white text-sm hover:bg-[#304F70] transition"
               >
                 Save Medical History
               </button>
@@ -152,26 +166,31 @@ function MedicalHistory() {
 
       {/* Medical History Records */}
       {medicalHistory.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-          <div className="text-5xl mb-4">📋</div>
-          <h2 className="text-lg font-semibold text-gray-800">
+        <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-lg bg-[#EAF0F6] flex items-center justify-center text-[#3C6087] text-2xl">
+            +
+          </div>
+
+          <h2 className="text-lg font-semibold text-[#01060C]">
             No Medical History Found
           </h2>
-          <p className="text-gray-500 mt-2">
+
+          <p className="text-sm text-gray-500 mt-2">
             Add your medical details to keep your health records updated.
           </p>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {medicalHistory.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+              className="bg-white rounded-xl border border-gray-200 p-5 md:p-6"
             >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="font-semibold text-gray-800">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-4 border-b border-gray-100">
+                <h2 className="font-semibold text-[#01060C]">
                   Medical Record
                 </h2>
+
                 <span className="text-xs text-gray-500">
                   {item.created_at
                     ? new Date(item.created_at).toLocaleDateString()
@@ -179,34 +198,34 @@ function MedicalHistory() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                 {/* Previous Diseases */}
-                <div className="bg-blue-50 rounded-xl p-5">
-                  <h3 className="font-semibold text-blue-700 mb-3">
+                <div className="bg-[#F3F6FA] rounded-lg p-4 border border-[#E5EBF2]">
+                  <h3 className="font-semibold text-[#3C6087] text-sm mb-2">
                     Previous Diseases
                   </h3>
-                  <p className="text-gray-700 text-sm whitespace-pre-wrap">
+                  <p className="text-gray-700 text-sm whitespace-pre-wrap break-words">
                     {item.previous_diseases || "No details added"}
                   </p>
                 </div>
 
                 {/* Allergies */}
-                <div className="bg-red-50 rounded-xl p-5">
-                  <h3 className="font-semibold text-red-700 mb-3">
+                <div className="bg-[#F3F6FA] rounded-lg p-4 border border-[#E5EBF2]">
+                  <h3 className="font-semibold text-[#3C6087] text-sm mb-2">
                     Allergies
                   </h3>
-                  <p className="text-gray-700 text-sm whitespace-pre-wrap">
+                  <p className="text-gray-700 text-sm whitespace-pre-wrap break-words">
                     {item.allergies || "No details added"}
                   </p>
                 </div>
 
                 {/* Current Medications */}
-                <div className="bg-green-50 rounded-xl p-5">
-                  <h3 className="font-semibold text-green-700 mb-3">
+                <div className="bg-[#F3F6FA] rounded-lg p-4 border border-[#E5EBF2]">
+                  <h3 className="font-semibold text-[#3C6087] text-sm mb-2">
                     Current Medications
                   </h3>
-                  <p className="text-gray-700 text-sm whitespace-pre-wrap">
+                  <p className="text-gray-700 text-sm whitespace-pre-wrap break-words">
                     {item.current_medications || "No details added"}
                   </p>
                 </div>

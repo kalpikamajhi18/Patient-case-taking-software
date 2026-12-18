@@ -1,3 +1,4 @@
+
 import { useContext } from "react";
 import { NavLink } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
@@ -7,7 +8,7 @@ function Sidebar({ role }) {
   const patientLinks = [
     { name: "Dashboard", path: "/patient/dashboard", icon: "🏠" },
     { name: "My Profile", path: "/patient/profile", icon: "👤" },
-     { name: "Submit Case", path: "/patient/case-form", icon: "👤" },
+    { name: "Submit Case", path: "/patient/case-form", icon: "📝" },
     { name: "Medical History", path: "/patient/medical-history", icon: "📋" },
     { name: "Treatment History", path: "/patient/treatment-history", icon: "💊" },
   ];
@@ -19,35 +20,74 @@ function Sidebar({ role }) {
 
   const links = role === "Doctor" ? doctorLinks : patientLinks;
 
-  console.log("sidebar role:", role)
-  const {logout} = useContext(AuthContext)
+  console.log("sidebar role:", role);
+  const { logout } = useContext(AuthContext);
 
   return (
-    <aside className="w-64 min-h-[calc(100vh-64px)] bg-white border-r border-gray-200 p-5">
+   <aside className="fixed left-0 top-[72px] w-64 h-[calc(100vh-72px)] bg-[#081322] border-r border-[#26384B] flex flex-col px-4 py-6 overflow-y-auto">
 
-      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-5">
-        Main Menu
-      </p>
-
-      <div className="space-y-2">
-        {links.map((link) => (
-          <NavLink
-            key={link.path}
-            to={link.path}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
-                isActive
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-200"
-                  : "text-gray-600 hover:bg-blue-50 hover:text-blue-600"
-              }`
-            }
-          >
-            <span>{link.icon}</span>
-            {link.name}
-          </NavLink>
-        ))}
+      {/* Sidebar Header */}
+      <div className="mb-9 px-3">
+        <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-[2px] mb-2">
+          Workspace
+        </p>
+        <h2 className="text-white text-lg font-semibold">
+          {role} Panel
+        </h2>
+        <p className="text-xs text-gray-500 mt-1">
+          Manage your healthcare activities
+        </p>
       </div>
-      <button onClick={logout} className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-blue-50 hover:text-blue-600">Logout</button>
+
+      {/* Navigation */}
+      <div>
+        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-[1.5px] px-3 mb-3">
+          Main Menu
+        </p>
+
+        <div className="space-y-1.5">
+          {links.map((link) => (
+            <NavLink
+              key={link.path}
+              to={link.path}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? "bg-[#3C6087] text-white border-l-[3px] border-white"
+                    : "text-gray-400 hover:bg-[#182638] hover:text-white"
+                }`
+              }
+            >
+              <span className="text-base w-6 text-center">
+                {link.icon}
+              </span>
+              <span>{link.name}</span>
+            </NavLink>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom Section */}
+      <div className="mt-auto pt-6 border-t border-[#26384B]">
+
+        <div className="bg-[#111D2A] rounded-lg p-3 mb-4">
+          <p className="text-xs text-gray-400">
+            Logged in as
+          </p>
+          <p className="text-sm text-white font-medium mt-1">
+            {role}
+          </p>
+        </div>
+
+        <button
+          onClick={logout}
+          className="w-full flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-medium text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200"
+        >
+          <span className="text-base">↪</span>
+          Logout
+        </button>
+
+      </div>
 
     </aside>
   );
