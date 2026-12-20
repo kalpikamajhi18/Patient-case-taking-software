@@ -59,10 +59,11 @@ function Ddashboard() {
     fetchfilterPatients();
   }, []);
 
-  const filteredPatients = allPatients.filter((patient) =>
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.patient_id.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+ const filteredPatients = allPatients.filter((patient) =>
+  (patient.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+  (patient.patient_id || "").toLowerCase().includes(searchTerm.toLowerCase())
+);
+console.log(filteredPatients);
 
   useEffect(() => {
     const fetchTodayPatients = async () => {
@@ -330,8 +331,8 @@ function Ddashboard() {
                       {patient.problem}
                     </td>
 
-                    <td className="px-6 py-4 text-gray-600 text-sm whitespace-nowrap">
-                      {patient.created_at}
+                   <td className="px-6 py-4 text-gray-600 text-sm whitespace-nowrap">
+                    {patient.created_at}
                     </td>
 
                     <td className="px-6 py-4 text-gray-600 text-sm whitespace-nowrap">
